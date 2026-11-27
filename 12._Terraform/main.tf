@@ -77,7 +77,20 @@ resource "azurerm_linux_virtual_machine" "terraform_class" {
     username   = "adminuser"
     public_key = file("~/.ssh/id_rsa.pub")
   }
+
+  provisioner "remote-exec" {
+    inline = split("\n", templatefile("${path.module}/inline_commands.sh", {}))
+
+    connection {
+      type        = "ssh"
+      user        = "adminuser"
+      private_key = file("~/.ssh/id_rsa")
+      host        = self.public_ip_address
+      timeout     = "2m"
+    }
+  }
 }
+
 
 resource "azurerm_network_security_group" "terraform_class_nsg" {
   name                = "terraform_class-nsg"
