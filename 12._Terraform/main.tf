@@ -72,8 +72,11 @@ resource "azurerm_linux_virtual_machine" "terraform_class" {
     version   = "latest"
   }
 
-  disable_password_authentication = false
-  admin_password                  = var.ssh_password
+  disable_password_authentication = true
+  admin_ssh_key {
+    username   = "adminuser"
+    public_key = file("~/.ssh/id_rsa.pub")
+  }
 }
 
 resource "azurerm_network_security_group" "terraform_class_nsg" {
